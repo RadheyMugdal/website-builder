@@ -11,15 +11,9 @@ const editorReducer = (state: EditorState, action: EditorAction) => {
           selectedElement: action.payload.node,
         },
       };
-      const historyStateAfterSelectElement: HistoryState = {
-        ...state.history,
-        history: [...state.history.history, editorStateAfterSelectElement],
-        currentIndex: state.history.currentIndex + 1,
-      };
       const newStateAfterSelectElement: EditorState = {
         ...state,
         editor: editorStateAfterSelectElement,
-        history: historyStateAfterSelectElement,
       };
       return newStateAfterSelectElement;
     case "UNDO":
@@ -155,7 +149,55 @@ const editorReducer = (state: EditorState, action: EditorAction) => {
         ),
       };
       return { ...state, editor: updatedEditorAfterUpdateFrameThemeColor };
+    case "UPDATE_FRAME_THEME_FONT":
+      const frameToUpdateThemeFont = state.editor.frames.find(
+        (frame) => frame.id === action.payload.frameId
+      );
+      if (!frameToUpdateThemeFont) return state;
+      const existingThemeForFont = frameToUpdateThemeFont.theme ?? {};
+      const existingFonts = (existingThemeForFont.fonts ?? {}) as Record<
+        string,
+        string
+      >;
 
+      const updatedFrameAfterUpdateFrameFont: Frame = {
+        ...frameToUpdateThemeFont,
+        theme: {
+          ...existingThemeForFont,
+          fonts: {
+            ...existingFonts,
+            [action.payload.fontName]: action.payload.font,
+          },
+        },
+      };
+
+      const updatedEditorAfterUpdateFrameFont: Editor = {
+        ...state.editor,
+        frames: state.editor.frames.map((frame) =>
+          frame.id === action.payload.frameId
+            ? updatedFrameAfterUpdateFrameFont
+            : frame
+        ),
+      };
+      return { ...state, editor: updatedEditorAfterUpdateFrameFont };
+    case "DESELECT_FRAME":
+      const editorStateAfterDeselectFrame: EditorState = {
+        ...state,
+        editor: {
+          ...state.editor,
+          selectedFrameId: undefined,
+        },
+      };
+      return editorStateAfterDeselectFrame;
+    case "DESELECT_ELEMENT":
+      const editorStateAfterDeselectElement: EditorState = {
+        ...state,
+        editor: {
+          ...state.editor,
+          selectedElement: undefined,
+        },
+      };
+      return editorStateAfterDeselectElement;
     default:
       return state;
   }

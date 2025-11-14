@@ -50,4 +50,19 @@ export type EditorAction =
         color: string;
         colorName: string;
       };
-    };
+    }
+  | {
+      type: "UPDATE_FRAME_THEME_FONT";
+      payload: {
+        frameId: string;
+        font: string;
+        fontName: string;
+      };
+    }
+    |{
+      type: "DESELECT_FRAME";
+    }
+    | {
+
+      type: "DESELECT_ELEMENT";
+    }

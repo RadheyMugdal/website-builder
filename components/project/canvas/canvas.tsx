@@ -22,7 +22,7 @@ export interface CanvasHandle {
 const Canvas = forwardRef<CanvasHandle, { setZoom: (zoom: number) => void }>(
   ({ setZoom }, ref) => {
     const [mode, setMode] = useState<ToolMode>("select");
-    const { state } = useEditor();
+    const { state,dispatch } = useEditor();
     const canvasRef = useRef<ReactInfiniteCanvasHandle>(null);
     const [draggedFrame, setDraggedFrame] = useState<string | null>(null);
     const [currentZoom, setCurrentZoom] = useState(0.4);
@@ -92,6 +92,7 @@ const Canvas = forwardRef<CanvasHandle, { setZoom: (zoom: number) => void }>(
               position: "center",
             });
           }}
+          
           onZoom={(event) => {
             if (canvasRef.current) {
               const state = canvasRef.current.getCanvasState();
@@ -99,7 +100,7 @@ const Canvas = forwardRef<CanvasHandle, { setZoom: (zoom: number) => void }>(
               setZoom(state.currentPosition.k);
             }
           }}
-          panOnScroll
+          
         >
           <>
             {state.editor.frames.map((frame) => (

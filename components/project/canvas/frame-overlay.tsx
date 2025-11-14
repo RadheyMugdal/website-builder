@@ -149,25 +149,23 @@ export const FrameOverlay = ({
             <span className="  bg-primary px-3 text-start py-1 absolute -top-9 left-0 text-primary-foreground">
               {selectedElement?.tag.toUpperCase()}
             </span>
-            <span className="bg-primary px-2 text-start py-1 absolute -top-9 right-0 text-primary-foreground pointer-events-auto">
-              <button
-                className="cursor-pointer pointer-events-auto"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  e.preventDefault();
-                  setAttributeManagerOpen((prev) => !prev);
-                }}
+            <span className="bg-primary  text-start absolute -top-9 right-0 text-primary-foreground">
+              <Popover
+                open={attributeManagerOpen}
+                onOpenChange={setAttributeManagerOpen}
               >
-                <Pencil size={16} />
-              </button>
-            </span>
-            <Popover
-              open={attributeManagerOpen}
-              onOpenChange={setAttributeManagerOpen}
-            >
-              <PopoverAnchor asChild>
-                <div className="absolute top-0 left-0 w-full h-full" />
-              </PopoverAnchor>
+                <PopoverAnchor asChild>
+                  <button
+                    className="cursor-pointer h-8 w-8 flex items-center justify-center pointer-events-auto"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      e.preventDefault();
+                      setAttributeManagerOpen((prev) => !prev);
+                    }}
+                  >
+                    <Pencil size={16} />
+                  </button>
+                </PopoverAnchor>
               <PopoverContent
                 side="right"
                 className="pointer-events-auto space-y-4 "
@@ -202,7 +200,8 @@ export const FrameOverlay = ({
                   </div>
                 </div>
               </PopoverContent>
-            </Popover>
+              </Popover>
+            </span>
           </div>
         </div>
       )}

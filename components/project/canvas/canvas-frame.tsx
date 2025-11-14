@@ -37,14 +37,29 @@ export const CanvasFrame = ({
   // Handle clicking outside to deselect frame
   useEffect(() => {
     if (!isFrameSelected) return;
-
+    window.addEventListener("keydown",(e)=>{
+      if(e.key === "Escape"){
+        setIsFrameSelected(false);
+        dispatch({ type: "DESELECT_FRAME" });
+        dispatch({ type: "DESELECT_ELEMENT" });
+      }
+    })
     const handleClickOutside = (e: MouseEvent) => {
       if (frameRef.current && !frameRef.current.contains(e.target as Node)) {
         setIsFrameSelected(false);
+        // setSelectedElement(null)
+        // setSelectedElementRect(null)
+        // dispatch({ type: "DESELECT_FRAME" });
+        // dispatch({ type: "DESELECT_ELEMENT" });
       }
     };
+    const handleMouseLeave = (e: MouseEvent) => {
+      setHoveredElementRect(null)
+      setHoveredElementTagName("")
+    }
 
     document.addEventListener("mousedown", handleClickOutside);
+    frameRef.current?.addEventListener("mouseleave", handleMouseLeave);
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
@@ -83,6 +98,7 @@ export const CanvasFrame = ({
         style={{
           width: "1280px",
           minHeight: "800px",
+          
         }}
         onMouseDown={handleFrameMouseDown}
       >
