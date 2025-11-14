@@ -156,10 +156,12 @@ const Sidebar = () => {
                             ? "opacity-70"
                             : "text-muted-foreground"
                         }`}
+                        suppressHydrationWarning
                       >
-                        {message.timestamp.toLocaleTimeString([], {
+                        {message.timestamp.toLocaleTimeString("en-US", {
                           hour: "2-digit",
                           minute: "2-digit",
+                          hour12: true,
                         })}
                       </span>
                     </div>

@@ -27,20 +27,29 @@ const Renderer: React.FC<RendererProps> = ({ component, frameId }) => {
     });
   };
 
+  const isContentEditable = component.type === "text";
+  
   return (
     <component.tag
       onClick={handleClick}
       {...component.props}
       id={component.id}
-      contentEditable={component.type === "text"}
+      contentEditable={isContentEditable}
+      suppressContentEditableWarning={isContentEditable}
       className={clsx(component.props?.className)}
     >
-      {component.content && component.content}
-      {component.children &&
-        component.children?.length > 0 &&
-        component.children?.map((child) => (
-          <Renderer key={child.id} component={child} frameId={frameId} />
-        ))}
+      {isContentEditable ? (
+        component.content
+      ) : (
+        <>
+          {component.content && component.content}
+          {component.children &&
+            component.children?.length > 0 &&
+            component.children?.map((child) => (
+              <Renderer key={child.id} component={child} frameId={frameId} />
+            ))}
+        </>
+      )}
     </component.tag>
   );
 };

@@ -20,19 +20,39 @@ const ProjectPage = () => {
           tag: "div",
           props: {
             className:
-              "w-screen bg-background text-foreground h-screen flex items-center justify-center",
+              " flex flex-col bg-background text-foreground  flex items-center justify-center",
           },
           children: [
             {
               id: "component-2",
-              type: "html-element",
+              type: "html-element", 
               tag: "div",
               props: {
-                className: " p-12",
+                className: " p-12 w-screen h-screen bg-red-500",
               },
               children: [
                 {
                   id: "component-3",
+                  type: "text",
+                  tag: "p",
+                  props: {
+                    className: "text-6xl font-bold",
+                  },
+                  content: "Hello, world!",
+                  children: [],
+                },
+              ],
+            },
+            {
+              id: "component-4",
+              type: "html-element",
+              tag: "div",
+              props: {
+                className: " p-12 w-screen h-screen",
+              },
+              children: [
+                {
+                  id: "component-5",
                   type: "text",
                   tag: "p",
                   props: {

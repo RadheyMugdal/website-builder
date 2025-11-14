@@ -44,10 +44,18 @@ export const IframePortal = ({
       <html>
         <head>
           <meta charset="utf-8" />
-          <meta name="viewport" content="width=device-width, initial-scale=1" />
+          <meta name="viewport" content="width=1280, initial-scale=1" />
           <style>
-            html, body { margin: 0; height: 100%; }
-            :root { ${colorStyles} }
+            html, body {
+              margin: 0;
+              }
+
+            :root { 
+              ${colorStyles}
+
+            }
+            /* Override h-screen to use iframe viewport height instead of browser viewport */
+            .h-screen { height: var(--iframe-viewport-height, 800px) !important; }
           </style>
           <style type="text/tailwindcss">
             @theme {
@@ -126,23 +134,31 @@ export const IframePortal = ({
     const handleLoad = () => {
       const doc = iframe.contentDocument;
       if (!doc) return;
-
+    
       doc.body.style.margin = "0";
-      doc.body.style.height = "100%";
+      doc.body.style.width = "100%";
+      doc.body.style.height = "auto";
       doc.body.innerHTML = "";
+    
       const mountPoint = doc.createElement("div");
-      mountPoint.style.height = "100%";
-      mountPoint.style.width = "100%";
       doc.body.appendChild(mountPoint);
       setMountNode(mountPoint);
-
+    
+      // ---- AUTO HEIGHT FIX ----
+      const resizeObserver = new ResizeObserver(() => {
+        const newHeight = doc.body.scrollHeight;
+        iframe.style.height = newHeight + "px";
+      });
+      resizeObserver.observe(doc.body);
+    
+      // Hover / movement handling
       const handleMouseMove = (e: MouseEvent) => {
         const target = e.target as HTMLElement;
         if (!target || target === doc.body) {
           setHoveredElementRect(null);
           return;
         }
-
+    
         const rect = target.getBoundingClientRect();
         setHoveredElementRect({
           top: rect.top,
@@ -152,20 +168,16 @@ export const IframePortal = ({
         });
         setHoveredElementTagName(target.tagName);
       };
-
+    
       const handleMouseLeave = () => {
         setHoveredElementRect(null);
         setHoveredElementTagName("");
       };
-
+    
       doc.addEventListener("mousemove", handleMouseMove);
       doc.addEventListener("mouseleave", handleMouseLeave);
-
-      return () => {
-        doc.removeEventListener("mousemove", handleMouseMove);
-        doc.removeEventListener("mouseleave", handleMouseLeave);
-      };
     };
+    
 
     iframe.addEventListener("load", handleLoad);
     if (iframe.contentDocument?.readyState === "complete") {
@@ -184,10 +196,10 @@ export const IframePortal = ({
       <iframe
         ref={iframeRef}
         srcDoc={srcDoc}
-        className={`absolute inset-0 w-full h-full border-none ${
+        className={`w-full  border-none  min-h-[800px] ${
           isFrameSelected ? "pointer-events-auto" : "pointer-events-none"
         }`}
-        style={{ width: "100%", height: "100%" }}
+        style={{ width: "100%" }}
       />
       {mountNode && createPortal(children, mountNode)}
     </>

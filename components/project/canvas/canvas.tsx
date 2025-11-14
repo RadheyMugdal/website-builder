@@ -38,9 +38,10 @@ const Canvas = ({ setZoom }: { setZoom: (zoom: number) => void }) => {
 
   useEffect(() => {
     if (canvasRef.current) {
-      const initialState = canvasRef.current.getCanvasState();
-      setCurrentZoom(initialState.currentPosition.k);
-      setZoom(initialState.currentPosition.k);
+      const canvasState = canvasRef.current.getCanvasState();
+      setCurrentZoom(canvasState.currentPosition.k);
+      setZoom(canvasState.currentPosition.k);
+      console.log("d3Zoom:", canvasState.d3Zoom);
     }
   }, [setZoom]);
 
@@ -49,7 +50,7 @@ const Canvas = ({ setZoom }: { setZoom: (zoom: number) => void }) => {
       {/* Noise Texture (Darker Dots) Background */}
       <div
         className="absolute inset-0 z-0"
-        style={{
+        style={{  
           background: "#ffffff",
           backgroundImage:
             "radial-gradient(circle at 1px 1px, rgba(0, 0, 0, 0.35) 1px, transparent 0)",
@@ -57,7 +58,6 @@ const Canvas = ({ setZoom }: { setZoom: (zoom: number) => void }) => {
         }}
       />
       {/* Your Content/Components */}
-
       <ReactInfiniteCanvas
         ref={canvasRef}
         backgroundConfig={{
@@ -72,13 +72,6 @@ const Canvas = ({ setZoom }: { setZoom: (zoom: number) => void }) => {
             transitionDuration: 200,
             position: "center",
           });
-        }}
-        onZoom={(event) => {
-          if (canvasRef.current) {
-            const state = canvasRef.current.getCanvasState();
-            setCurrentZoom(state.currentPosition.k);
-            setZoom(state.currentPosition.k);
-          }
         }}
       >
         <>
