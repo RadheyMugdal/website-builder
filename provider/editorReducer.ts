@@ -124,6 +124,38 @@ const editorReducer = (state: EditorState, action: EditorAction) => {
         },
       };
       return editorStateAfterSelectFrame;
+    case "UPDATE_FRAME_THEME_COLOR":
+      const frameToUpdateThemeColor = state.editor.frames.find(
+        (frame) => frame.id === action.payload.frameId
+      );
+      if (!frameToUpdateThemeColor) return state;
+      const existingTheme = frameToUpdateThemeColor.theme ?? {};
+      const existingColors = (existingTheme.colors ?? {}) as Record<
+        string,
+        string
+      >;
+
+      const updatedFrameAfterUpdateFrameCssConfig: Frame = {
+        ...frameToUpdateThemeColor,
+        theme: {
+          ...existingTheme,
+          colors: {
+            ...existingColors,
+            [action.payload.colorName]: action.payload.color,
+          },
+        },
+      };
+
+      const updatedEditorAfterUpdateFrameThemeColor: Editor = {
+        ...state.editor,
+        frames: state.editor.frames.map((frame) =>
+          frame.id === action.payload.frameId
+            ? updatedFrameAfterUpdateFrameCssConfig
+            : frame
+        ),
+      };
+      return { ...state, editor: updatedEditorAfterUpdateFrameThemeColor };
+
     default:
       return state;
   }

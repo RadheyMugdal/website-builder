@@ -42,4 +42,12 @@ export type EditorAction =
       payload: {
         frameId: string;
       };
+    }
+  | {
+      type: "UPDATE_FRAME_THEME_COLOR";
+      payload: {
+        frameId: string;
+        color: string;
+        colorName: string;
+      };
     };

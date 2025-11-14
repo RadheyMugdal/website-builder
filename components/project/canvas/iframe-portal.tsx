@@ -1,11 +1,11 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useEditor } from "@/provider/editor-provider";
 import { NodeBlock } from "@/provider/editorReducer";
 import { OverlayRect } from "./types";
 
 interface IframePortalProps {
-  children: React.ReactNode;
+  children: ReactNode;
   setIsElementSelected: (isElementSelected: boolean) => void;
   setSelectedElement: (selectedElement: NodeBlock | null) => void;
   setSelectedElementRect: (selectedElementRect: OverlayRect | null) => void;
@@ -21,79 +21,107 @@ export const IframePortal = ({
   setSelectedElement,
   setSelectedElementRect,
   setHoveredElementRect,
-  frameId,
   setHoveredElementTagName,
+  frameId,
   isFrameSelected = false,
 }: IframePortalProps) => {
   const { state } = useEditor();
-  const selectedElement = state.editor.selectedElement;
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [mountNode, setMountNode] = useState<HTMLElement | null>(null);
 
+  const selectedElement = state.editor.selectedElement;
+  const frame = state.editor.frames.find((f) => f.id === frameId);
+  const colors = frame?.theme?.colors ?? {};
+  const colorStyles = useMemo(() => {
+    return Object.entries(colors)
+      .map(([name, value]) => `${name}: ${value};`)
+      .join("");
+  }, [colors]);
+
   const srcDoc = useMemo(
-    () =>
-      [
-        "<!DOCTYPE html>",
-        "<html>",
-        "<head>",
-        '<meta charset="utf-8" />',
-        '<meta name="viewport" content="width=device-width, initial-scale=1" />',
-        "<style>html,body{margin:0;height:100%;}</style>",
-        '<script src="https://cdn.tailwindcss.com"></script>',
-        "</head>",
-        "<body></body>",
-        "</html>",
-      ].join(""),
-    []
+    () => `
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <meta charset="utf-8" />
+          <meta name="viewport" content="width=device-width, initial-scale=1" />
+          <style>
+            html, body { margin: 0; height: 100%; }
+            :root { ${colorStyles} }
+          </style>
+          <style type="text/tailwindcss">
+            @theme {
+              --color-background: var(--background);
+              --color-foreground: var(--foreground);
+              --font-sans: var(--font-geist-sans);
+              --font-mono: var(--font-geist-mono);
+              --color-ring: var(--ring);
+              --color-input: var(--input);
+              --color-border: var(--border);
+              --color-destructive: var(--destructive);
+              --color-accent-foreground: var(--accent-foreground);
+              --color-accent: var(--accent);
+              --color-muted-foreground: var(--muted-foreground);
+              --color-muted: var(--muted);
+              --color-secondary-foreground: var(--secondary-foreground);
+              --color-secondary: var(--secondary);
+              --color-primary-foreground: var(--primary-foreground);
+              --color-primary: var(--primary);
+              --color-popover-foreground: var(--popover-foreground);
+              --color-popover: var(--popover);
+              --color-card-foreground: var(--card-foreground);
+              --color-card: var(--card);
+            }
+          </style>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+        </head>
+        <body></body>
+      </html>
+    `,
+    [colorStyles]
   );
 
   useEffect(() => {
     const iframe = iframeRef.current;
     if (!iframe) return;
 
-    iframe.addEventListener("mouseleave", () => {
-      setHoveredElementRect(null);
-      setHoveredElementTagName("");
-    });
+    const doc = iframe.contentDocument;
+    if (!doc) return;
 
     if (!selectedElement || selectedElement.frameId !== frameId) {
       setIsElementSelected(false);
-      setSelectedElementRect(null);
       setSelectedElement(null);
+      setSelectedElementRect(null);
       return;
     }
 
-    const element = iframe.contentDocument?.getElementById(
-      selectedElement.selectedElement.id
-    );
-
+    const element = doc.getElementById(selectedElement.selectedElement.id);
     if (!element) {
       setIsElementSelected(false);
       setSelectedElementRect(null);
       return;
     }
-    const elementRect = element.getBoundingClientRect();
+
+    const rect = element.getBoundingClientRect();
     setIsElementSelected(true);
-    setSelectedElementRect({
-      top: elementRect.top,
-      left: elementRect.left,
-      width: elementRect.width,
-      height: elementRect.height,
-    });
     setSelectedElement(selectedElement.selectedElement);
+    setSelectedElementRect({
+      top: rect.top,
+      left: rect.left,
+      width: rect.width,
+      height: rect.height,
+    });
   }, [
     selectedElement,
     frameId,
     setIsElementSelected,
-    setSelectedElementRect,
     setSelectedElement,
+    setSelectedElementRect,
   ]);
 
   useEffect(() => {
     const iframe = iframeRef.current;
     if (!iframe) return;
-
-    let detachDocListeners: (() => void) | null = null;
 
     const handleLoad = () => {
       const doc = iframe.contentDocument;
@@ -101,29 +129,28 @@ export const IframePortal = ({
 
       doc.body.style.margin = "0";
       doc.body.style.height = "100%";
+      doc.body.innerHTML = "";
       const mountPoint = doc.createElement("div");
       mountPoint.style.height = "100%";
       mountPoint.style.width = "100%";
-      doc.body.innerHTML = "";
       doc.body.appendChild(mountPoint);
       setMountNode(mountPoint);
 
-      detachDocListeners?.();
-
       const handleMouseMove = (e: MouseEvent) => {
-        const element = e.target as HTMLElement;
-        if (!element || element === doc.body) {
+        const target = e.target as HTMLElement;
+        if (!target || target === doc.body) {
           setHoveredElementRect(null);
           return;
         }
-        const elementRect = element.getBoundingClientRect();
+
+        const rect = target.getBoundingClientRect();
         setHoveredElementRect({
-          top: elementRect.top,
-          left: elementRect.left,
-          width: elementRect.width,
-          height: elementRect.height,
+          top: rect.top,
+          left: rect.left,
+          width: rect.width,
+          height: rect.height,
         });
-        setHoveredElementTagName(element.tagName);
+        setHoveredElementTagName(target.tagName);
       };
 
       const handleMouseLeave = () => {
@@ -134,22 +161,21 @@ export const IframePortal = ({
       doc.addEventListener("mousemove", handleMouseMove);
       doc.addEventListener("mouseleave", handleMouseLeave);
 
-      detachDocListeners = () => {
+      return () => {
         doc.removeEventListener("mousemove", handleMouseMove);
         doc.removeEventListener("mouseleave", handleMouseLeave);
       };
     };
 
     iframe.addEventListener("load", handleLoad);
-
     if (iframe.contentDocument?.readyState === "complete") {
       handleLoad();
     }
 
     return () => {
       iframe.removeEventListener("load", handleLoad);
-      detachDocListeners?.();
       setHoveredElementRect(null);
+      setHoveredElementTagName("");
     };
   }, [setHoveredElementRect, setHoveredElementTagName]);
 
@@ -157,15 +183,11 @@ export const IframePortal = ({
     <>
       <iframe
         ref={iframeRef}
-        src="/canvas"
+        srcDoc={srcDoc}
         className={`absolute inset-0 w-full h-full border-none ${
           isFrameSelected ? "pointer-events-auto" : "pointer-events-none"
         }`}
-        srcDoc={srcDoc}
-        style={{
-          width: "100%",
-          height: "100%",
-        }}
+        style={{ width: "100%", height: "100%" }}
       />
       {mountNode && createPortal(children, mountNode)}
     </>

@@ -19,7 +19,8 @@ const ProjectPage = () => {
           type: "html-element",
           tag: "div",
           props: {
-            className: "w-screen h-screen flex items-center justify-center",
+            className:
+              "w-screen bg-background text-foreground h-screen flex items-center justify-center",
           },
           children: [
             {
