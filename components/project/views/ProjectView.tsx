@@ -4,7 +4,7 @@ import CanvasToolbar from "@/components/project/canvas-toolbar";
 
 import { useState } from "react";
 import { EditorProvider } from "@/provider/editor-provider";
-import { Editor, initialEditorState } from "@/provider/editorReducer";
+import { Editor } from "@/provider/editorReducer";
 import Canvas from "../canvas/canvas";
 
 const ProjectView = ({ editorData }: { editorData: Editor }) => {
@@ -24,9 +24,11 @@ const ProjectView = ({ editorData }: { editorData: Editor }) => {
         <div className=" h-full w-[350px]  z-20">
           <Sidebar />
         </div>
-        <div className="flex-1 h-full">
+        <div className="flex-1 h-full flex flex-col">
           <CanvasToolbar zoom={zoom} />
-          <Canvas setZoom={setZoom} />
+          <div className="flex-1 relative overflow-hidden">
+            <Canvas setZoom={setZoom} />
+          </div>
         </div>
       </div>
     </EditorProvider>

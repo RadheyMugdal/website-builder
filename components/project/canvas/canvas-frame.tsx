@@ -1,3 +1,4 @@
+
 import React, { useEffect, useRef, useState } from "react";
 import { useEditor } from "@/provider/editor-provider";
 import Renderer from "../renderer/renderer";
@@ -90,7 +91,7 @@ export const CanvasFrame = ({
         ref={frameRef}
         key={frame.id}
         data-frame-id={frame.id}
-        className={`bg-white overflow-visible relative   border-2    transition-colors ${
+        className={`bg-white overflow-visible relative   border-4    transition-colors ${
           mode === "select" ? "cursor-move" : ""
         } ${draggedFrame === frame.id ? "opacity-80 shadow-xl" : ""} ${
           isFrameSelected ? "pointer-events-auto" : "pointer-events-none"
