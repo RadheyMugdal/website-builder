@@ -1,5 +1,6 @@
 "use client";
-import  {
+import {
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -7,50 +8,55 @@ import  {
 import { useEditor } from "@/provider/editor-provider";
 import { CanvasFrame } from "./canvas-frame";
 import { ToolMode } from "./types";
-import dynamic from "next/dynamic";
-import type { ReactInfiniteCanvasHandle } from "react-infinite-canvas";
+import InfiniteCanvas, { type InfiniteCanvasHandle } from "./infinite-canvas";
 
-const ReactInfiniteCanvas = dynamic(
-  () => import("react-infinite-canvas").then((mod) => {
-    const Component = mod.ReactInfiniteCanvas;
-    if (!Component) {
-      throw new Error("ReactInfiniteCanvas not found");
-    }
-    // Return as default export for Next.js dynamic import
-    return { default: Component };
-  }),
-  { 
-    ssr: false,
-    loading: () => (
-      <div className="h-full w-full bg-secondary flex items-center justify-center">
-        <p>Loading canvas...</p>
-      </div>
-    ),
-  }
-);
-
-const Canvas = ({ setZoom }: { setZoom: (zoom: number) => void }) => {
+const Canvas = ({
+  setZoom,
+  zoom,
+  onZoomFunctionsReady
+}: {
+  zoom: number,
+  setZoom: (zoom: number) => void,
+  onZoomFunctionsReady?: (zoomIn: () => void, zoomOut: () => void) => void
+}) => {
   const [mode, setMode] = useState<ToolMode>("select");
   const { state, dispatch } = useEditor();
-  const canvasRef = useRef<ReactInfiniteCanvasHandle>(null);
+  const canvasRef = useRef<InfiniteCanvasHandle>(null);
   const [draggedFrame, setDraggedFrame] = useState<string | null>(null);
   const [currentZoom, setCurrentZoom] = useState(0.4);
 
-  useEffect(() => {
+  // Create zoom functions that will be exposed to parent
+  const zoomIn = useCallback(() => {
     if (canvasRef.current) {
-      const canvasState = canvasRef.current.getCanvasState();
-      setCurrentZoom(canvasState.currentPosition.k);
-      setZoom(canvasState.currentPosition.k);
-      console.log("d3Zoom:", canvasState.d3Zoom);
+      const currentState = canvasRef.current.getCanvasState();
+      const currentScale = currentState.currentPosition.k;
+      const newScale = Math.min(currentScale * 1.05, 1); // 5% zoom in, max 1
+      canvasRef.current.zoomTo(newScale);
     }
-  }, [setZoom]);
+  }, []);
+
+  const zoomOut = useCallback(() => {
+    if (canvasRef.current) {
+      const currentState = canvasRef.current.getCanvasState();
+      const currentScale = currentState.currentPosition.k;
+      const newScale = Math.max(currentScale * 0.95, 0.3); // 5% zoom out, min 0.3
+      canvasRef.current.zoomTo(newScale);
+    }
+  }, []);
+
+  // Expose zoom functions to parent when canvas is mounted
+  useEffect(() => {
+    if (onZoomFunctionsReady && canvasRef.current) {
+      onZoomFunctionsReady(zoomIn, zoomOut);
+    }
+  }, [onZoomFunctionsReady, zoomIn, zoomOut]);
 
   return (
     <div className="h-full w-full bg-secondary relative">
       {/* Noise Texture (Darker Dots) Background */}
       <div
         className="absolute inset-0 z-0"
-        style={{  
+        style={{
           background: "#ffffff",
           backgroundImage:
             "radial-gradient(circle at 1px 1px, rgba(0, 0, 0, 0.35) 1px, transparent 0)",
@@ -58,12 +64,19 @@ const Canvas = ({ setZoom }: { setZoom: (zoom: number) => void }) => {
         }}
       />
       {/* Your Content/Components */}
-      <ReactInfiniteCanvas
+      <InfiniteCanvas
         ref={canvasRef}
         backgroundConfig={{
           disable: true,
         }}
-        onCanvasMount={(mountFunc: any) => {
+        minZoom={0.3}
+        maxZoom={1}
+        mode={mode}
+        onZoomChange={(newZoom) => {
+          setCurrentZoom(newZoom);
+          setZoom(newZoom);
+        }}
+        onCanvasMount={(mountFunc) => {
           mountFunc.fitContentToView({
             scale: 0.5,
           });
@@ -72,6 +85,11 @@ const Canvas = ({ setZoom }: { setZoom: (zoom: number) => void }) => {
             transitionDuration: 200,
             position: "center",
           });
+
+          // Expose zoom functions when canvas is ready
+          if (onZoomFunctionsReady) {
+            onZoomFunctionsReady(zoomIn, zoomOut);
+          }
         }}
       >
         <>
@@ -80,11 +98,12 @@ const Canvas = ({ setZoom }: { setZoom: (zoom: number) => void }) => {
               key={frame.id}
               frameId={frame.id}
               mode={mode}
+              zoom={zoom}
               draggedFrame={draggedFrame}
             />
           ))}
         </>
-      </ReactInfiniteCanvas>
+      </InfiniteCanvas>
     </div>
   );
 };

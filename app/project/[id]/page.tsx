@@ -25,10 +25,10 @@ const ProjectPage = () => {
           children: [
             {
               id: "component-2",
-              type: "html-element", 
+              type: "html-element",
               tag: "div",
               props: {
-                className: " p-12 w-screen h-screen bg-red-500",
+                className: " p-12 w-screen h-screen bg-slate-300",
               },
               children: [
                 {
@@ -63,6 +63,7 @@ const ProjectPage = () => {
                 },
               ],
             },
+
           ],
         },
         theme: {

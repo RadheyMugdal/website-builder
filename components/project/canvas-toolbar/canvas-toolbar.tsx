@@ -23,9 +23,11 @@ type ToolMode = "select" | "pan" | "frame";
 
 interface CanvasToolbarProps {
   zoom: number;
+  onZoomIn?: (() => void) | null;
+  onZoomOut?: (() => void) | null;
 }
 
-const CanvasToolbar = ({ zoom }: CanvasToolbarProps) => {
+const CanvasToolbar = ({ zoom, onZoomIn, onZoomOut }: CanvasToolbarProps) => {
   const { state, dispatch } = useEditor();
   const [mode, setMode] = useState<ToolMode>("select");
 
@@ -41,8 +43,16 @@ const CanvasToolbar = ({ zoom }: CanvasToolbarProps) => {
   const handleModeChange = useCallback((newMode: ToolMode) => {
     setMode(newMode);
   }, []);
-  const handleZoomIn = useCallback(() => {}, []);
-  const handleZoomOut = useCallback(() => {}, []);
+  const handleZoomIn = useCallback(() => {
+    if (onZoomIn) {
+      onZoomIn();
+    }
+  }, [onZoomIn]);
+  const handleZoomOut = useCallback(() => {
+    if (onZoomOut) {
+      onZoomOut();
+    }
+  }, [onZoomOut]);
   const handleAddFrame = useCallback(() => {
     dispatch({
       type: "ADD_FRAME",

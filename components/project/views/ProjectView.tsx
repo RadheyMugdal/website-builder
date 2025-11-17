@@ -9,6 +9,8 @@ import Canvas from "../canvas/canvas";
 
 const ProjectView = ({ editorData }: { editorData: Editor }) => {
   const [zoom, setZoom] = useState(0.4);
+  const [zoomIn, setZoomIn] = useState<(() => void) | null>(null);
+  const [zoomOut, setZoomOut] = useState<(() => void) | null>(null);
 
   return (
     <EditorProvider
@@ -25,9 +27,16 @@ const ProjectView = ({ editorData }: { editorData: Editor }) => {
           <Sidebar />
         </div>
         <div className="flex-1 h-full flex flex-col">
-          <CanvasToolbar zoom={zoom} />
+          <CanvasToolbar zoom={zoom} onZoomIn={zoomIn} onZoomOut={zoomOut} />
           <div className="flex-1 relative overflow-hidden">
-            <Canvas setZoom={setZoom} />
+            <Canvas 
+              setZoom={setZoom} 
+              zoom={zoom}
+              onZoomFunctionsReady={(zoomInFn, zoomOutFn) => {
+                setZoomIn(() => zoomInFn);
+                setZoomOut(() => zoomOutFn);
+              }}
+            />
           </div>
         </div>
       </div>

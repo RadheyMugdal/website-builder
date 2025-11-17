@@ -12,10 +12,12 @@ interface CanvasFrameProps {
   frameId: string;
   mode: ToolMode;
   draggedFrame: string | null;
+  zoom: number
 }
 
 export const CanvasFrame = ({
   frameId,
+  zoom,
   mode,
   draggedFrame,
 }: CanvasFrameProps) => {
@@ -40,8 +42,8 @@ export const CanvasFrame = ({
   // Handle clicking outside to deselect frame
   useEffect(() => {
     if (!isFrameSelected) return;
-    window.addEventListener("keydown",(e)=>{
-      if(e.key === "Escape"){
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
         setIsFrameSelected(false);
         dispatch({ type: "DESELECT_FRAME" });
         dispatch({ type: "DESELECT_ELEMENT" });
@@ -92,59 +94,63 @@ export const CanvasFrame = ({
   };
 
   const handleDeviceChange = (device: "smartphone" | "tablet" | "laptop") => {
+    dispatch({ type: "DESELECT_ELEMENT" })
     setDeviceType(device);
   };
 
   return (
-    <div className="relative overflow-visible m-12  ">
-      <div className=" px-2">
-        <p className="text-2xl  font-medium">{"New Frame"}</p>
+    <div className="relative ">
+      <div className=" ">
+        <p className="text-4xl  font-medium">{"New Frame"}</p>
       </div>
-      <div className="absolute top-8  bg-muted -left-11  flex flex-col ">
+      <div className="flex flex-col  top-9 absolute  bg-muted rounded-l-md  -translate-x-full overflow-hidden"
+        style={{
+          scale: `${Math.min(1 / zoom, 1.7)}`,
+          transformOrigin: "top right",
+
+        }}
+      >
         <button
           onClick={() => handleDeviceChange("smartphone")}
-          className={`p-2  transition-colors ${
-            deviceType === "smartphone"
-              ? "bg-blue-500 text-white"
-              : " hover:bg-gray-300"
-          }`}
+          className={`p-2  transition-colors ${deviceType === "smartphone"
+            ? "bg-primary text-primary-foreground"
+            : " hover:bg-gray-300"
+            }`}
           title="Smartphone Preview"
         >
-          <Smartphone className="size-6" />
+          <Smartphone className="size-7" />
         </button>
         <button
           onClick={() => handleDeviceChange("tablet")}
-          className={`p-2  transition-colors ${
-            deviceType === "tablet"
-              ? "bg-blue-500 text-white"
-              : " hover:bg-gray-300"
-          }`}
+          className={`p-2  transition-colors ${deviceType === "tablet"
+            ? " bg-primary text-primary-foreground"
+            : " hover:bg-gray-300"
+            }`}
           title="Tablet Preview"
         >
-          <Tablet className="size-6" />
+          <Tablet className="size-7" />
         </button>
         <button
           onClick={() => handleDeviceChange("laptop")}
-          className={`p-2  transition-colors ${
-            deviceType === "laptop"
-              ? "bg-blue-500 text-white"
-              : " hover:bg-gray-300"
-          }`}
+          className={`p-2  transition-colors ${deviceType === "laptop"
+            ? "bg-primary text-primary-foreground"
+            : " hover:bg-gray-300"
+            }`}
           title="Laptop Preview"
         >
-          <Laptop className="size-6" />
+          <Laptop className="size-7" />
         </button>
       </div>
+
+
       <div
         ref={frameRef}
         key={frame.id}
         data-frame-id={frame.id}
-        className={`bg-white overflow-visible   absolute    border-2  ${deviceWidths[deviceType]}   min-h-[800px]  transition-all duration-300 ${
-          mode === "select" ? "cursor-move" : ""
-        } ${draggedFrame === frame.id ? "opacity-80 shadow-xl" : ""} ${
-          isFrameSelected ? "pointer-events-auto" : "pointer-events-none"
-        }`}
-        
+        className={`bg-white overflow-visible relative border-2  ${deviceWidths[deviceType]}   min-h-[800px]  transition-all duration-300 ${mode === "select" ? "cursor-move" : ""
+          } ${draggedFrame === frame.id ? "opacity-80 shadow-xl" : ""} ${isFrameSelected ? "pointer-events-auto" : "pointer-events-none"
+          }`}
+
         onMouseDown={handleFrameMouseDown}
       >
         {/* Clickable overlay to select frame when not selected */}
@@ -163,6 +169,7 @@ export const CanvasFrame = ({
           setHoveredElementRect={setHoveredElementRect}
           setHoveredElementTagName={setHoveredElementTagName}
           isFrameSelected={isFrameSelected}
+          zoom={zoom}
         >
           {frame.component && (
             <Renderer
@@ -182,5 +189,6 @@ export const CanvasFrame = ({
         />
       </div>
     </div>
+
   );
 };

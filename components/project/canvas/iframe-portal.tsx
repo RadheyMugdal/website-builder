@@ -13,6 +13,7 @@ interface IframePortalProps {
   setHoveredElementTagName: (hoveredElementTagName: string) => void;
   frameId: string;
   isFrameSelected?: boolean;
+  zoom: number;
 }
 
 export const IframePortal = ({
@@ -23,6 +24,7 @@ export const IframePortal = ({
   setHoveredElementRect,
   setHoveredElementTagName,
   frameId,
+  zoom,
   isFrameSelected = false,
 }: IframePortalProps) => {
   const { state } = useEditor();
@@ -134,23 +136,23 @@ export const IframePortal = ({
     const handleLoad = () => {
       const doc = iframe.contentDocument;
       if (!doc) return;
-    
+
       doc.body.style.margin = "0";
       doc.body.style.width = "100%";
       doc.body.style.height = "auto";
       doc.body.innerHTML = "";
-    
+
       const mountPoint = doc.createElement("div");
       doc.body.appendChild(mountPoint);
       setMountNode(mountPoint);
-    
+
       // ---- AUTO HEIGHT FIX ----
       const resizeObserver = new ResizeObserver(() => {
         const newHeight = doc.body.scrollHeight;
         iframe.style.height = newHeight + "px";
       });
       resizeObserver.observe(doc.body);
-    
+
       // Hover / movement handling
       const handleMouseMove = (e: MouseEvent) => {
         const target = e.target as HTMLElement;
@@ -158,7 +160,7 @@ export const IframePortal = ({
           setHoveredElementRect(null);
           return;
         }
-    
+
         const rect = target.getBoundingClientRect();
         setHoveredElementRect({
           top: rect.top,
@@ -168,16 +170,16 @@ export const IframePortal = ({
         });
         setHoveredElementTagName(target.tagName);
       };
-    
+
       const handleMouseLeave = () => {
         setHoveredElementRect(null);
         setHoveredElementTagName("");
       };
-    
+
       doc.addEventListener("mousemove", handleMouseMove);
       doc.addEventListener("mouseleave", handleMouseLeave);
     };
-    
+
 
     iframe.addEventListener("load", handleLoad);
     if (iframe.contentDocument?.readyState === "complete") {
@@ -196,9 +198,8 @@ export const IframePortal = ({
       <iframe
         ref={iframeRef}
         srcDoc={srcDoc}
-        className={`w-full  border-none  min-h-[800px] ${
-          isFrameSelected ? "pointer-events-auto" : "pointer-events-none"
-        }`}
+        className={`w-full  border-none  min-h-[800px] ${isFrameSelected ? "pointer-events-auto" : "pointer-events-none"
+          }`}
         style={{ width: "100%" }}
       />
       {mountNode && createPortal(children, mountNode)}
